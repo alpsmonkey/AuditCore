@@ -1,8 +1,8 @@
-# OpenClaim
+# AuditCore
 
 [English](README.md) | [中文](README.zh-CN.md)
 
-OpenClaim is a production-oriented financial approval agent architecture for
+AuditCore is a production-oriented financial approval agent architecture for
 the post-AI workplace. It is designed for roles that AI can genuinely own—not
 merely assist—starting with expense claim pre-review.
 
@@ -16,7 +16,7 @@ English core, Chinese policy assets, and explicit degraded/manual fallbacks.
 
 ## Positioning
 
-OpenClaim is not a prompt wrapper around a generic model. It is a layered
+AuditCore is not a prompt wrapper around a generic model. It is a layered
 approval architecture:
 
 1. **Adapter layer** brings company data into a stable runtime boundary.
@@ -45,7 +45,7 @@ engine.
 
 ## Four-layer templates
 
-OpenClaim now ships reusable templates for every adaptation boundary:
+AuditCore now ships reusable templates for every adaptation boundary:
 
 | Layer | Template source | Purpose |
 |---|---|---|
@@ -134,7 +134,7 @@ company's approved policy data, then run the engine through `Profile.load`.
 ## Why
 
 Enterprise reimbursement rules differ by company, subsidiary, city, and policy
-version. OpenClaim separates:
+version. AuditCore separates:
 
 - Company profile: extraction vocabulary, paths, clause IDs, and fee mapping.
 - Policy assets: `standards_params.yaml`, rule YAML, clauses JSONL, checklist.
@@ -158,7 +158,7 @@ openclaim-evaluate profiles/demo/profile.yaml examples/sample_report.json
 from openclaim.profile import Profile
 from openclaim.orchestration import Runner, RunRequest
 
-profile = Profile.load("work/openclaim/profiles/demo/profile.yaml")
+profile = Profile.load("profiles/demo/profile.yaml")
 runner = Runner(profile)
 result = runner.run(RunRequest(claim={"fdId": "FD-1"}, report=report))
 ```
