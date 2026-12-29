@@ -33,6 +33,12 @@ boundary cases that generic prompting cannot reliably cover. Deterministic
 engines still own arithmetic, thresholds, and final adjudication, so accuracy
 improvements do not come at the cost of auditability.
 
+Local small-weight models also make post-training practical for enterprise
+privacy. A company can fine-tune and deploy the model on its own hardware, keep
+claims, invoices, clauses, and runtime data on-premises, and run the complete
+review workflow locally. Only model weights or a local service boundary are
+produced by training; raw financial records never leave the deployment.
+
 The result is a reusable enterprise approval agent: a company only changes
 configuration, policy assets, prompts, contracts, and a fine-tune plan—not the
 engine.
