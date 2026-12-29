@@ -2,10 +2,40 @@
 
 [English](README.md) | [中文](README.zh-CN.md)
 
-Profile-driven expense claim pre-review agent core. It turns a company-specific
-policy bundle into a deterministic, auditable engine without changing code.
+OpenClaim is a production-oriented financial approval agent architecture for
+the post-AI workplace. It is designed for roles that AI can genuinely own—not
+merely assist—starting with expense claim pre-review.
+
+The core idea is simple but important: deterministic rules and policy assets
+make decisions auditable, while fine-tuned models make interpretation, field
+extraction, and pending-question handling far more accurate. Together, these
+layers turn a company-specific policy bundle into a reusable, deployable
+approval agent without changing engine code.
 
 English core, Chinese policy assets, and explicit degraded/manual fallbacks.
+
+## Positioning
+
+OpenClaim is not a prompt wrapper around a generic model. It is a layered
+approval architecture:
+
+1. **Adapter layer** brings company data into a stable runtime boundary.
+2. **Rules layer** keeps hard constraints explicit and testable.
+3. **Policy layer** turns company reimbursement policy into versioned assets.
+4. **Model layer** uses post-training/fine-tuning to improve domain accuracy,
+   field extraction, clause understanding, and pending-question resolution.
+5. **Style layer** renders employee-facing, reviewer-facing, and audit-facing
+   output consistently.
+
+Fine-tuning is a first-class component, not an optional add-on. It teaches the
+model company-specific vocabulary, clause structure, extraction patterns, and
+boundary cases that generic prompting cannot reliably cover. Deterministic
+engines still own arithmetic, thresholds, and final adjudication, so accuracy
+improvements do not come at the cost of auditability.
+
+The result is a reusable enterprise approval agent: a company only changes
+configuration, policy assets, prompts, contracts, and a fine-tune plan—not the
+engine.
 
 ## Four-layer templates
 
