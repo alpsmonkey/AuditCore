@@ -7,7 +7,7 @@ import pytest
 from openclaim.profile import Profile, ProfileError
 
 
-PROFILE_PATH = Path("work/openclaim/profiles/demo/profile.yaml")
+PROFILE_PATH = Path(__file__).resolve().parents[1] / "profiles/demo/profile.yaml"
 
 
 @pytest.fixture(scope="module")

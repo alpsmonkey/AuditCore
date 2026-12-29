@@ -1,5 +1,7 @@
 # OpenClaim
 
+[English](README.md) | [中文](README.zh-CN.md)
+
 Profile-driven expense claim pre-review agent core. It turns a company-specific
 policy bundle into a deterministic, auditable engine without changing code.
 
@@ -105,9 +107,9 @@ data degrades to manual review instead of silently passing.
 ## Quick start
 
 ```bash
-PYTHONPATH=work/openclaim/src python -m pytest work/openclaim/tests -q
-PYTHONPATH=work/openclaim/src python -m openclaim.cli \
-  work/openclaim/profiles/demo/profile.yaml work/openclaim/examples/sample_report.json
+pip install -e .[dev]
+pytest tests -q
+openclaim-evaluate profiles/demo/profile.yaml examples/sample_report.json
 ```
 
 ## Runtime API
@@ -137,8 +139,8 @@ unapproved, parameter versions overlap, or required fields are missing.
 ## Optional extras
 
 ```bash
-pip install -e work/openclaim[verify]
-pip install -e work/openclaim[server]
+pip install -e .[verify]
+pip install -e .[server]
 ```
 
 `verify` enables JSON Schema verification for model output. `server` is reserved
@@ -147,11 +149,9 @@ for an optional HTTP facade; core evaluation remains offline and dependency-ligh
 ## Development
 
 ```bash
-PYTHONPATH=work/openclaim/src python work/_ref/profile_engine.py
-PYTHONPATH=work/openclaim/src python -m pytest work/openclaim/tests -q
+PYTHONPATH=src python -m pytest tests -q
 ```
 
-The first command runs the 16 migrated policy-engine scenarios. The second runs
-Profile, template, scaffold, and runtime tests.
+This runs Profile, template, scaffold, model framework, and runtime tests.
 
 MIT licensed. See `LICENSE`.
