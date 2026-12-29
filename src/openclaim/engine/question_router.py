@@ -26,6 +26,7 @@ from . import case_library
 from . import clause_retriever
 from . import policy_engine
 from . import verifiers
+from . import llm_transport
 
 ANSWERS_SYSTEM = (
     "你是费控报销预审的语义待决助手。确定性规则与政策已给出，你只负责逐题回答给定的 question_id 列表。\n"
@@ -131,9 +132,8 @@ def _expected_values_map(report: dict, facts: dict, questions: list) -> dict:
 
 
 def build_model_view(report: dict, facts: dict, questions: list, clauses: list, cases: list,
-                     extra_feedback: str = "") -> tuple[dict, dict, dict]:
+                    extra_feedback: str = "") -> tuple[dict, dict, dict]:
     """构造送入模型的最小上下文视图，同时返回 expected_values 和 value_constraints。"""
-    import prereview as _pv
     applicant = report.get("applicant") or ""
     q_by_id = {q["qid"]: q for q in questions}
     c_map = {c["clause_id"]: _compact_clause(c) for c in clauses}
@@ -144,7 +144,7 @@ def build_model_view(report: dict, facts: dict, questions: list, clauses: list, 
             "qid": q["qid"], "kind": q["kind"], "question": q["question"],
             "options": q.get("options") or [],
             "context_facts": q.get("context_facts") or {},
-            "reason_excerpt": _pv._clean_for_llm(q.get("reason_hint") or "", applicant)[:300],
+            "reason_excerpt": llm_transport.clean_for_llm(q.get("reason_hint") or "", applicant)[:300],
             "clauses": [c_map[cid] for cid in (q.get("clause_ids") or []) if cid in c_map],
             "cases": [case_map[cid] for cid in (q.get("case_ids") or []) if cid in case_map],
         })
@@ -153,7 +153,7 @@ def build_model_view(report: dict, facts: dict, questions: list, clauses: list, 
         "invoicedSum": facts.get("invoicedSum"), "reimburseLateDays": facts.get("reimburseLateDays"),
         "headcount": facts.get("effective_headcount"), "receptionGrade": facts.get("receptionGrade"),
     }
-    reason_clean = _pv._clean_for_llm(report.get("reason") or "", applicant)[:500]
+    reason_clean = llm_transport.clean_for_llm(report.get("reason") or "", applicant)[:500]
     view = {"task": "逐题回答 pending_questions（按 question_router 契约输出 JSON）",
             "facts": flat_facts, "reason": reason_clean, "pending_questions": pq_view}
     if extra_feedback:
@@ -241,8 +241,7 @@ def execute_route(report: dict, pol_res: dict, rule_findings: list, cfg: dict,
     model = (llm_cfg.get("model") or "").strip()
     if model_caller is None:
         try:
-            import prereview as _pv
-            gate = _pv._endpoint_gate_check(llm_cfg)
+            gate = llm_transport.endpoint_gate_check(llm_cfg)
             if gate:
                 raise ValueError(f"端点门禁未过：{gate}")
         except ValueError as e:
@@ -278,8 +277,7 @@ def execute_route(report: dict, pol_res: dict, rule_findings: list, cfg: dict,
         txt = json.dumps({k: v for k, v in raw_obj.items() if k != "__usage"}, ensure_ascii=False, sort_keys=True)
         masked = txt
         try:
-            import prereview as _pv2
-            masked = _pv2._clean_for_llm(txt)
+            masked = llm_transport.clean_for_llm(txt)
         except Exception:
             pass
         return _hl.sha256(txt.encode("utf-8")).hexdigest(), masked[:30000]
@@ -298,18 +296,16 @@ def execute_route(report: dict, pol_res: dict, rule_findings: list, cfg: dict,
                 "user_prompt_sha256": _hl.sha256((ANSWERS_SYSTEM + "\n" + user).encode("utf-8")).hexdigest(),
             }
             try:
-                import prereview as _pv0
-                rec["user_prompt_masked"] = _pv0._clean_for_llm(user)[:30000]
+                rec["user_prompt_masked"] = llm_transport.clean_for_llm(user)[:30000]
             except Exception:
                 rec["user_prompt_masked"] = user[:30000]
             model_calls.append(rec)
             try:
                 if model_caller is None:
-                    import prereview as _pv
-                    _pv._assert_outbound_safe(ANSWERS_SYSTEM + "\n" + user)
+                    llm_transport.assert_outbound_safe(ANSWERS_SYSTEM + "\n" + user)
                     llm_calls += 1
                     rec["request_dispatched"] = True
-                    raw = _pv._chat_json(ep, model, api_key, ANSWERS_SYSTEM, user, temperature, timeout, schema)
+                    raw = llm_transport.chat_json(ep, model, api_key, ANSWERS_SYSTEM, user, temperature, timeout, schema)
                     usage = raw.pop("__usage", {}) or {}
                     usage_total["prompt"] += int(usage.get("prompt_tokens") or usage.get("input_tokens") or 0)
                     usage_total["completion"] += int(usage.get("completion_tokens") or usage.get("output_tokens") or 0)
