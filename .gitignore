@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.DS_Store
+Thumbs.db
+
+*.log
+*.tmp
+*.cache
+
+# Local deployment credentials and secrets.
+.env
+.env.*
+*.key
+*.pem
+

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openclaim"
+version = "0.1.0"
+description = "Profile-driven expense claim pre-review agent core."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+verify = ["jsonschema>=4.20"]
+server = ["fastapi>=0.115", "uvicorn>=0.30"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+openclaim-evaluate = "openclaim.cli:evaluate"
+openclaim-scaffold = "openclaim.scaffold:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+openclaim = ["engine/policies/*", "engine/cases/*", "templates/*.yaml"]

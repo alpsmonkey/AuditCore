@@ -1,0 +1,9 @@
+{
+  "count": 68,
+  "sha256": "03689d9cf34fc5339fea09c843c173b2a954d334feb34e8ae0a092226c2c5a09",
+  "source_extract_hashes": {
+    "HJWJ-181-2023-业务招待管理制度.pdf": "48a53fe51a045ec1",
+    "QESHJ-GL-AD-016-出差管理制度.pdf": "9c1459e363073007"
+  },
+  "note": "由 build_clauses.py 从制度 PDF 提取；运行时只读本文件，来源可替换为各公司制度文档"
+}

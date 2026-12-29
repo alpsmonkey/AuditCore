@@ -1,0 +1,31 @@
+layer: adapter
+version: 1
+styles:
+  batch: { icon: "🗂️", tone: "neutral" }
+  request_response: { icon: "🔌", tone: "info" }
+  event: { icon: "🔔", tone: "info" }
+templates:
+  file:
+    style: batch
+    kind: file
+    input:
+      path: "${input_dir}/claims/*.json"
+      encoding: utf-8
+    output:
+      path: "${output_dir}/${run_id}.json"
+  http:
+    style: request_response
+    kind: http
+    method: POST
+    url: "${base_url}/claims"
+    headers:
+      Authorization: "Bearer ${token}"
+      Content-Type: application/json
+    timeout_seconds: 30
+  webhook:
+    style: event
+    kind: webhook
+    signature_header: "X-OpenClaim-Signature"
+    payload:
+      run_id: "${run_id}"
+      company: "${company}"

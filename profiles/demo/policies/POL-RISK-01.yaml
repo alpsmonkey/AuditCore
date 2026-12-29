@@ -1,0 +1,63 @@
+# 票据与舞弊风险信号提示集（demo profile：全部为提示级 severity=info，不硬阻断不改主建议）
+policy_set: POL-RISK-01
+title: 票据与舞弊风险信号提示（本地信号）
+version: "1.0"
+effective_date: "2024-02-26"
+expires_date: null
+status: approved
+owner: finance-policy
+date_basis: happenDate
+
+rules:
+  - id: POL-RISK-01#F-FILEHASH
+    version: "1.0"
+    status: approved
+    item: 同文件哈希多文件名重复上传提示
+    check: risk_signal
+    effective_from: "2024-02-26"
+    params: { signal: file_hash_dup }
+    severity: info
+    level: hard
+
+  - id: POL-RISK-01#F-SEQ
+    version: "1.0"
+    status: approved
+    item: 同销售方连号发票信号
+    check: risk_signal
+    effective_from: "2024-02-26"
+    params: { signal: sequential_invoices }
+    severity: info
+    level: hard
+
+  - id: POL-RISK-01#F-SPLIT
+    version: "1.0"
+    status: approved
+    item: 同销售方短窗拆单嫌疑信号
+    check: risk_signal
+    question_id: Q-SPLIT-01
+    effective_from: "2024-02-26"
+    params: { signal: split_window }
+    severity: info
+    level: soft
+
+  - id: POL-RISK-01#B-REMARK
+    version: "1.0"
+    status: approved
+    item: 数电票备注栏要素核对提示（XML 来源）
+    check: risk_signal
+    effective_from: "2024-02-26"
+    params: { signal: xml_remark_missing }
+    severity: info
+    level: hard
+
+  - id: POL-RISK-01#F-WKND
+    version: "1.0"
+    status: approved
+    item: 周末开票日期提示（默认关闭：周末出差住宿属正常业务，避免卡片噪音）
+    check: risk_signal
+    effective_from: "2024-02-26"
+    enabled: false
+    params: { signal: weekend_invoice }
+    severity: info
+    level: hard
+

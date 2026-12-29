@@ -1,0 +1,112 @@
+layer: rules
+version: 1
+templates:
+  limit:
+    id: "${id}"
+    version: "${version|1}"
+    item: "${item}"
+    check: limit
+    effective_from: "${effective_from}"
+    requires: "${requires|[amount]}"
+    on_missing_field: degraded
+    params:
+      match:
+        feeType_contains: "${fee_type_contains}"
+      apply_basis: "${apply_basis|invoice}"
+      limit_param: "${limit_param}"
+      per: "${per|}"
+    severity: "${severity|warning}"
+    on_exceed: "${on_exceed|supplement}"
+    status: "${status|approved}"
+    enabled: true
+  date_window:
+    id: "${id}"
+    version: "${version|1}"
+    item: "${item}"
+    check: date_window
+    effective_from: "${effective_from}"
+    requires: "${requires|[happenDate, submitDate]}"
+    on_missing_field: degraded
+    params:
+      days_param: "${days_param}"
+      match:
+        feeType_contains: "${fee_type_contains}"
+    severity: "${severity|warning}"
+    on_exceed: "${on_exceed|supplement}"
+    status: "${status|approved}"
+    enabled: true
+  required_attachments:
+    id: "${id}"
+    version: "${version|1}"
+    item: "${item}"
+    check: required_attachments
+    effective_from: "${effective_from}"
+    requires: "${requires|[feeType]}"
+    on_missing_field: degraded
+    params:
+      when:
+        feeType_contains: "${fee_type_contains}"
+      require_any: "${require_any}"
+    severity: "${severity|warning}"
+    on_missing: "${on_missing|supplement}"
+    status: "${status|approved}"
+    enabled: true
+  category_allowlist:
+    id: "${id}"
+    version: "${version|1}"
+    item: "${item}"
+    check: category_allowlist
+    effective_from: "${effective_from}"
+    params:
+      match:
+        feeType_contains: "${fee_type_contains}"
+      denied: "${denied}"
+    severity: "${severity|blocking}"
+    status: "${status|approved}"
+    enabled: true
+  condition:
+    id: "${id}"
+    version: "${version|1}"
+    item: "${item}"
+    check: condition
+    effective_from: "${effective_from}"
+    requires: "${requires|[]}"
+    params:
+      when: "${when}"
+      override: "${override|}"
+      message_template: "${message_template|}"
+    severity: "${severity|warning}"
+    status: "${status|approved}"
+    enabled: true
+  risk_signal:
+    id: "${id}"
+    version: "${version|1}"
+    item: "${item}"
+    check: risk_signal
+    effective_from: "${effective_from}"
+    params:
+      signal: "${signal}"
+    severity: "${severity|info}"
+    level: "${level|hard}"
+    status: "${status|approved}"
+    enabled: true
+  buyer_matches_company:
+    id: "${id}"
+    version: "${version|1}"
+    item: "${item}"
+    check: buyer_matches_company
+    params: {}
+    severity: "${severity|blocking}"
+    status: "${status|approved}"
+    enabled: true
+  duplicate_invoice_no:
+    id: "${id}"
+    version: "${version|1}"
+    item: "${item}"
+    check: duplicate_invoice_no
+    params:
+      scope: invoice_registry
+      max_severity: "${max_severity|warning}"
+    severity: "${severity|warning}"
+    status: "${status|approved}"
+    enabled: true

@@ -1,0 +1,401 @@
+# =====================================================================
+# 费控报销预审 · 政策集（demo profile：源制度转译为可适配样例）
+# 实际接入新公司时请替换条款/参数/规则来源与审批记录
+# 治理：数值阈值统一引用 standards_params.yaml 的 param_id（limit_param / *_param），
+#       本文件不再重复维护制度阈值字面量；规则按行 happenDate 校验 effective_from 与参数生效期。
+# =====================================================================
+policy_set: POL-2026-01
+title: 费用报销标准（业务招待 + 出差）
+version: "2026.01"
+effective_date: "2024-02-26"          # 两制度中较早的实施日（招待制度）；差旅规则另有各自 effective_from
+expires_date: null
+source:
+  - id: HJWJ-181-2023
+    title: 业务招待管理制度（B/0 版）
+    implement_date: "2024-02-26"
+    file: "demo/HJWJ-181-2023-业务招待管理制度.pdf"
+  - id: QESHJ-GL-AD-016
+    title: 出差管理制度（C/00 版）
+    implement_date: "2024-10-01"
+    file: "demo/QESHJ-GL-AD-016-出差管理制度.pdf"
+status: approved
+owner: finance-policy
+approved_by: "demo profile：源制度转译为可适配样例，参数与规则状态保持 approved"
+grade_groups:
+  ent_meal:
+    clause_ids: [CL-HJ-4.1, CL-HJ-4.2]
+  ent_hotel:
+    clause_ids: [CL-HJ-4.1, CL-HJ-4.3]
+date_basis: happenDate
+
+rules:
+  # ---------- 通用：抬头一致性（结构化比对报销主体与票面购买方，与 R3 同归一化口径） ----------
+  - id: POL-2026-01#2.1
+    version: "2026.01"
+    item: 发票抬头与报销主体一致
+    source_clause: "HJ/WJ-181-2023 报销票据要求 / 发票管理办法（与规则层 R3 同口径）"
+    check: buyer_matches_company
+    effective_from: "2024-02-26"
+    requires: [company]
+    on_missing_field: degraded
+    params:
+      normalization: existing_company_match
+    severity: warning
+    on_fail: supplement
+
+  # ---------- 通用：禁报项 ----------
+  - id: POL-2026-01#9.1
+    version: "2026.01"
+    item: 制度禁报项（罚款/滞纳金等个人承担费用）
+    source_clause: "QES/HJ-GL-AD-016 §6.1.7（员工违规罚款自行承担）；招待制度 §6.3（客人费用自付）"
+    check: category_allowlist
+    effective_from: "2024-02-26"
+    requires: [feeType]
+    on_missing_field: degraded
+    params:
+      denied: ["罚款", "滞纳金"]
+    severity: warning
+    on_match: supplement
+
+  # ---------- 业务招待管理制度（HJ/WJ-181-2023） ----------
+  - id: POL-2026-01#4.2-A
+    version: "2026.01"
+    item: 招待用餐标准（A 类：贵宾接待）
+    source_clause: "HJ/WJ-181-2023 §4.2"
+    check: limit
+    effective_from: "2024-02-26"
+    params:
+      match: { feeType_contains: "业务招待费" }
+      apply_basis: invoice
+      limit_cny: null
+      note: "A 类为'150元以上/人'，无上限——不设限"
+      per: person_per_meal
+    severity: info
+    on_exceed: none
+    enabled: false
+
+  - id: POL-2026-01#4.2-B
+    version: "2026.01"
+    item: 招待用餐标准（B 类：高级接待 ≤150 元/人）
+    source_clause: "HJ/WJ-181-2023 §4.2"
+    check: limit
+    effective_from: "2024-02-26"
+    requires: [amount, headcount]
+    on_missing_field: degraded
+    params:
+      match: { feeType_contains: "业务招待费" }
+      apply_basis: invoice
+      limit_param: ENT_MEAL_CAP_B
+      grade: B
+      grade_group: ent_meal
+      per: person_per_meal
+    severity: warning
+    on_exceed: supplement
+
+  - id: POL-2026-01#4.2-C
+    version: "2026.01"
+    item: 招待用餐标准（C 类：业务接待 ≤100 元/人）
+    source_clause: "HJ/WJ-181-2023 §4.2"
+    check: limit
+    effective_from: "2024-02-26"
+    requires: [amount, headcount]
+    on_missing_field: degraded
+    params:
+      match: { feeType_contains: "业务招待费" }
+      apply_basis: invoice
+      limit_param: ENT_MEAL_CAP_C
+      grade: C
+      grade_group: ent_meal
+      per: person_per_meal
+    severity: warning
+    on_exceed: supplement
+
+  - id: POL-2026-01#4.2-D
+    version: "2026.01"
+    item: 招待用餐标准（D 类：普通接待 ≤80 元/人）
+    source_clause: "HJ/WJ-181-2023 §4.2"
+    check: limit
+    effective_from: "2024-02-26"
+    requires: [amount, headcount]
+    on_missing_field: degraded
+    params:
+      match: { feeType_contains: "业务招待费" }
+      apply_basis: invoice
+      limit_param: ENT_MEAL_CAP_D
+      grade: D
+      grade_group: ent_meal
+      per: person_per_meal
+    severity: warning
+    on_exceed: supplement
+
+  - id: POL-2026-01#4.3-B
+    version: "2026.01"
+    item: 招待住宿标准（B 类 ≤600 元/人）
+    source_clause: "HJ/WJ-181-2023 §4.3"
+    check: limit
+    effective_from: "2024-02-26"
+    requires: [amount, headcount]
+    on_missing_field: degraded
+    params:
+      match: { feeType_contains: "业务招待费", invoice_item_contains: "住宿" }
+      apply_basis: invoice
+      limit_param: ENT_HOTEL_CAP_B
+      grade: B
+      grade_group: ent_hotel
+      per: person
+    severity: warning
+    on_exceed: supplement
+
+  - id: POL-2026-01#4.3-C
+    version: "2026.01"
+    item: 招待住宿标准（C 类 ≤500 元/人）
+    source_clause: "HJ/WJ-181-2023 §4.3"
+    check: limit
+    effective_from: "2024-02-26"
+    requires: [amount, headcount]
+    on_missing_field: degraded
+    params:
+      match: { feeType_contains: "业务招待费", invoice_item_contains: "住宿" }
+      apply_basis: invoice
+      limit_param: ENT_HOTEL_CAP_C
+      grade: C
+      grade_group: ent_hotel
+      per: person
+    severity: warning
+    on_exceed: supplement
+
+  - id: POL-2026-01#4.3-D
+    version: "2026.01"
+    item: 招待住宿标准（D 类 ≤400 元/人）
+    source_clause: "HJ/WJ-2023 §4.3"
+    check: limit
+    effective_from: "2024-02-26"
+    requires: [amount, headcount]
+    on_missing_field: degraded
+    params:
+      match: { feeType_contains: "业务招待费", invoice_item_contains: "住宿" }
+      apply_basis: invoice
+      limit_param: ENT_HOTEL_CAP_D
+      grade: D
+      grade_group: ent_hotel
+      per: person
+    severity: warning
+    on_exceed: supplement
+
+  - id: POL-2026-01#6.2
+    version: "2026.01"
+    item: 招待费超申请标准 10% 不予报销
+    source_clause: "HJ/WJ-181-2023 §6.2"
+    check: limit
+    effective_from: "2024-02-26"
+    requires: [amount]
+    on_missing_field: degraded
+    params:
+      match: { feeType_contains: "业务招待费" }
+      apply_basis: invoice
+      ratio_param: ENT_OVER_CLAIM_RATIO
+      note: "以明细行申请金额为基准，票面金额 > 申请金额 × ratio → 告警"
+    severity: warning
+    on_exceed: supplement
+
+  - id: POL-2026-01#6.1
+    version: "2026.01"
+    item: 招待报销须附申请流水号并写明事由及人数
+    source_clause: "HJ/WJ-181-2023 §6.1"
+    check: required_attachments
+    effective_from: "2024-02-26"
+    requires: [feeType]
+    on_missing_field: degraded
+    params:
+      when: { feeType_contains: "业务招待费" }
+      require_any:
+        - pattern: "招待申请|招待"
+          target: reason
+      missing_msg: "招待报销须附审批完成的《招待申请》流水号，并写明事由及招待人数"
+    severity: warning
+    on_missing: supplement
+
+  # ---------- 出差管理制度（QES/HJ-GL-AD-016） ----------
+  - id: POL-2026-01#6.2.3-1
+    version: "2026.01"
+    item: 出差住宿标准（一类城市 ≤400 元/间）
+    source_clause: "QES/HJ-GL-AD-016 §6.2.3"
+    check: limit
+    effective_from: "2024-10-01"
+    requires: [amount, happenDate]
+    on_missing_field: degraded
+    params:
+      match: { feeType_contains: "差旅费", invoice_item_contains: "住宿" }
+      apply_basis: invoice
+      limit_param: TRAVEL_HOTEL_CAP_TIER1
+      city_tier: 1
+      city_param: TRAVEL_CITY_TIER1_CITIES
+      per: room
+    severity: warning
+    on_exceed: supplement
+
+  - id: POL-2026-01#6.2.3-2
+    version: "2026.01"
+    item: 出差住宿标准（其他城市 ≤300 元/间）
+    source_clause: "QES/HJ-GL-AD-016 §6.2.3"
+    check: limit
+    effective_from: "2024-10-01"
+    requires: [amount, happenDate]
+    on_missing_field: degraded
+    params:
+      match: { feeType_contains: "差旅费", invoice_item_contains: "住宿" }
+      apply_basis: invoice
+      limit_param: TRAVEL_HOTEL_CAP_OTHER
+      city_tier: other
+      city_param: TRAVEL_CITY_TIER1_CITIES
+      per: room
+    severity: warning
+    on_exceed: supplement
+
+  - id: POL-2026-01#6.2.4-1
+    version: "2026.01"
+    item: 差旅补贴标准（周一至周五 100 元/人/天；周六周日 160 元/人/天）
+    source_clause: "QES/HJ-GL-AD-016 §6.2.4"
+    check: limit
+    effective_from: "2024-10-01"
+    requires: [amount, happenDate]
+    on_missing_field: degraded
+    params:
+      match: { feeType_contains: "差旅费", apply_only: true }
+      apply_basis: apply
+      weekday_limit_param: TRAVEL_SUBSIDY_WEEKDAY
+      weekend_limit_param: TRAVEL_SUBSIDY_WEEKEND
+      limit_param: TRAVEL_SUBSIDY_WEEKEND
+      per: person_per_day
+      note: "日期缺失不再按上限硬判或静默放行，置 unknown/degraded 转人工核实档位"
+    severity: warning
+    on_exceed: supplement
+
+  - id: POL-2026-01#6.2.4-2
+    version: "2026.01"
+    item: 短途当天返回生活补贴 30 元/天（即墨区内出差不予补贴）
+    source_clause: "QES/HJ-GL-AD-016 §6.2.4 备注2"
+    check: limit
+    effective_from: "2024-10-01"
+    requires: [amount]
+    on_missing_field: degraded
+    params:
+      match: { feeType_contains: "差旅费", apply_only: true, route_contains: "即墨" }
+      apply_basis: apply
+      limit_param: TRAVEL_SUBSIDY_JIMO_CAP
+      note: "即墨区内出差补贴应为 0"
+    severity: warning
+    on_exceed: supplement
+
+  - id: POL-2026-01#6.2.2-1
+    version: "2026.01"
+    item: 出租车费单次/当日超 100 元须提供必要性说明
+    source_clause: "QES/HJ-GL-AD-016 §6.2.2 ①"
+    check: limit
+    effective_from: "2024-10-01"
+    params:
+      match: { feeType_contains: "交通费", invoice_item_contains: "出租|客运" }
+      apply_basis: invoice
+      limit_cny: 100
+      per: ride_or_day
+      note: "Phase 1 先禁用：checker 需按日聚合出租车票"
+    severity: info
+    on_exceed: supplement
+    enabled: false
+
+  - id: POL-2026-01#6.2.2-2
+    version: "2026.01"
+    item: 自行订票票价高于同期最低价 20% 不予报销超出部分
+    source_clause: "QES/HJ-GL-AD-016 §6.2.1 ⑥"
+    check: limit
+    effective_from: "2024-10-01"
+    params:
+      match: { feeType_contains: "差旅费", invoice_item_contains: "航空|机票|客运" }
+      note: "需同期最低票价参照系，本机无此数据 → 无法机判"
+    severity: info
+    on_exceed: none
+    enabled: false
+
+  - id: POL-2026-01#5.2.2
+    version: "2026.01"
+    item: 出差结束后 1 周内报销，不得跨期
+    source_clause: "QES/HJ-GL-AD-016 §5.2.2"
+    check: date_window
+    effective_from: "2024-10-01"
+    requires: [happenDate, submitDate]
+    on_missing_field: degraded
+    params:
+      days_param: REIMBURSE_WINDOW_DAYS
+      match: { feeType_contains: "差旅费" }
+      basis: trip_end_vs_submit_date
+      note: "制度口径为出差结束日 +7 天；以明细行最晚 happenDate 近似 trip_end；报销时点取单据提交日 docCreateTime，不用 date.today()"
+    severity: warning
+    on_exceed: supplement
+
+  - id: POL-2026-01#5.2.3
+    version: "2026.01"
+    item: 报销须随附《出差报告》且详尽填写
+    source_clause: "QES/HJ-GL-AD-016 §5.2.3"
+    check: required_attachments
+    effective_from: "2024-10-01"
+    requires: [feeType]
+    on_missing_field: degraded
+    params:
+      when: { feeType_contains: "差旅费" }
+      require_any:
+        - pattern: "出差报告|行程报销单|行程单"
+          target: attachment
+      missing_msg: "差旅报销须随附《出差报告》（详尽填写出差事项及建议）"
+    severity: warning
+    on_missing: supplement
+
+  - id: POL-2026-01#5.1.1
+    version: "2026.01"
+    item: 出差前必须填写《出差申请表》
+    source_clause: "QES/HJ-GL-AD-016 §5.1.1"
+    check: required_attachments
+    effective_from: "2024-10-01"
+    requires: [feeType]
+    on_missing_field: degraded
+    params:
+      when: { feeType_contains: "差旅费" }
+      require_any:
+        - pattern: "出差申请"
+          target: attachment_or_reason
+      missing_msg: "出差前须填写《出差申请表》，未填写不予报销"
+    severity: warning
+    on_missing: supplement
+
+  - id: POL-2026-01#6.5
+    version: "2026.01"
+    item: 出差期间客户招待须事前报备批准
+    source_clause: "QES/HJ-GL-AD-016 §6.5"
+    check: required_attachments
+    effective_from: "2024-10-01"
+    requires: [feeType]
+    on_missing_field: degraded
+    params:
+      when:
+        feeType_contains: "差旅费"
+        invoice_item_contains: "餐饮|餐"
+      require_any:
+        - pattern: "招待|报备"
+          target: reason
+      missing_msg: "出差期间招待客户须事前报备批准，说明中未见报备信息"
+    severity: warning
+    on_missing: supplement
+
+  # ---------- 通用（D2：跨单查重，Q21） ----------
+  - id: POL-2026-01#D2-1
+    version: "2026.01"
+    item: 跨单重复发票（仅发票号，预警）
+    source_clause: "demo profile：D2 本地查重口径"
+    check: duplicate_invoice_no
+    params:
+      scope: invoice_registry
+      max_severity: warning
+    severity: warning
+    on_match: supplement
+
+
+

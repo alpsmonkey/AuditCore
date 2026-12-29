@@ -1,0 +1,17 @@
+layer: profile
+version: 1
+templates:
+  company:
+    profile_id: "${profile_id}"
+    company: "${company}"
+    description: "${description}"
+    required_clauses: "${required_clauses}"
+    policy_dir: policies
+    policy_set_file: POLICY_SET.yaml
+    standards_file: standards_params.yaml
+    clauses_file: clauses.jsonl
+    checklist_file: checklist.yaml
+    extraction:
+      purpose_enums: "${purpose_enums}"
+      fee_type_mapping: "${fee_type_mapping}"
+      patterns: "${patterns}"

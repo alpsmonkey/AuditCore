@@ -1,0 +1,423 @@
+# 审核要点清单（demo profile 适配样例）（B07 共同源头台账）
+# 维度：A 制度标准 / B 票据合规 / C 进项税处理 / D 业务真实性 / E 预算与科目 / F 舞弊信号
+# automability：hard_rule（硬规则裁决）| pending_q（待决问题/人工核实）| hint_only（仅提示不改建议）| manual_only（必须人工）
+# freeze_status 如实标记 pending_finance_signoff（未经财务负责人签字冻结，不伪造签批）。
+version: "1.0"
+title: 审核要点清单（demo profile 适配样例）
+freeze_status: pending_finance_signoff
+owner: finance-policy
+
+dimensions:
+  A: 制度标准
+  B: 票据合规
+  C: 进项税处理
+  D: 业务真实性
+  E: 预算与科目
+  F: 舞弊信号
+
+items:
+  # ---------- A 制度标准 ----------
+  - checklist_id: CK-A-01
+    dimension: A
+    item: 业务招待分级（A/B/C/D）认定与人均餐标限额
+    layer: L3规则/L5语义待决
+    basis_refs: ["POL-2026-01#4.2-B", "POL-2026-01#4.2-C", "POL-2026-01#4.2-D"]
+    basis_clause_ids: [CL-HJ-4.1, CL-HJ-4.2]
+    data_source: 明细行费用类型、票面金额、说明人数、接待分级（正则/L1抽取/待决问题）
+    automability: pending_q
+    mapped_rules: [POL-2026-01#4.2-B, POL-2026-01#4.2-C, POL-2026-01#4.2-D]
+    uncovered_reason: 分级未在说明显式标注时生成待决问题；OCR 附件未解析《招待申请》全文
+    interface_dependency: 可选接入 费用系统《招待申请》表单字段可消除分级与人数降级
+
+  - checklist_id: CK-A-02
+    dimension: A
+    item: 业务招待酒店人均住宿限额（B/C/D）
+    layer: L3规则
+    basis_refs: ["POL-2026-01#4.3-B", "POL-2026-01#4.3-C", "POL-2026-01#4.3-D"]
+    basis_clause_ids: [CL-HJ-4.3]
+    data_source: 票面项目含住宿、接待级别、人数
+    automability: pending_q
+    mapped_rules: [POL-2026-01#4.3-B, POL-2026-01#4.3-C, POL-2026-01#4.3-D]
+    uncovered_reason: 酒店住宿按人还是按间在说明不明时需人工确认；级别未知走待决
+    interface_dependency: 接入 费用系统《酒店预定申请》可补提前申请校验
+
+  - checklist_id: CK-A-03
+    dimension: A
+    item: 业务招待票面金额超申请标准 10% 不予报销
+    layer: L3规则
+    basis_refs: ["POL-2026-01#6.2"]
+    basis_clause_ids: [CL-HJ-6.2]
+    data_source: 明细行 apply（申请金额）与 invoice（票面金额）
+    automability: hard_rule
+    mapped_rules: [POL-2026-01#6.2]
+    uncovered_reason: 以明细行 apply 近似申请标准（口径 5 已经demo profile 确认口径）
+    interface_dependency: 若申请单另有标准金额字段可替换基准
+
+  - checklist_id: CK-A-04
+    dimension: A
+    item: 招待报销须附审批完成申请流水号并写明事由与人数
+    layer: L3规则
+    basis_refs: ["POL-2026-01#6.1"]
+    basis_clause_ids: [CL-HJ-6.1]
+    data_source: 说明文本关键词 + 人数抽取
+    automability: pending_q
+    mapped_rules: [POL-2026-01#6.1]
+    uncovered_reason: 当前只核附件名/说明文本是否提及，未跨流程核对《招待申请》真实审批状态
+    interface_dependency: 需 费用系统流程关联接口（申请单 fdId/流水号状态）
+
+  - checklist_id: CK-A-05
+    dimension: A
+    item: 酒水种类数量在 费用系统《招待申请》标明、余酒返还
+    layer: 人工-only
+    basis_refs: []
+    basis_clause_ids: [CL-HJ-5.1]
+    data_source: 费用系统《招待申请》明细
+    automability: manual_only
+    mapped_rules: []
+    uncovered_reason: 酒水信息在未关联的 费用系统申请流程中，报销附件不可见
+    interface_dependency: 费用系统流程关联接口
+
+  - checklist_id: CK-A-06
+    dimension: A
+    item: 入住酒店客人费用自付、不挂账
+    layer: 人工-only
+    basis_refs: []
+    basis_clause_ids: [CL-HJ-6.3]
+    data_source: 酒店水单入住人明细
+    automability: manual_only
+    mapped_rules: []
+    uncovered_reason: 票面总额无法区分入住人是客户还是员工
+    interface_dependency: 酒店水单明细结构化/OCR 行级识别
+
+  - checklist_id: CK-A-07
+    dimension: A
+    item: 出差前填写《出差申请表》（含紧急出差补填）
+    layer: L3规则
+    basis_refs: ["POL-2026-01#5.1.1"]
+    basis_clause_ids: [CL-QES-5.1.1, CL-QES-5.1.2]
+    data_source: 附件文件名 + 说明文本
+    automability: hard_rule
+    mapped_rules: [POL-2026-01#5.1.1]
+    uncovered_reason: 仅核附件存在性，不核申请表内部审批签字状态
+    interface_dependency: 费用系统关联审批流状态
+
+  - checklist_id: CK-A-08
+    dimension: A
+    item: 出差结束后 1 周内报销不得跨期
+    layer: L3规则
+    basis_refs: ["POL-2026-01#5.2.2"]
+    basis_clause_ids: [CL-QES-5.2.2]
+    data_source: 单据提交日 docCreateTime、明细最晚 happenDate
+    automability: hard_rule
+    mapped_rules: [POL-2026-01#5.2.2]
+    uncovered_reason: 以最晚 happenDate 近似出差结束日（已确认口径）
+    interface_dependency: ""
+
+  - checklist_id: CK-A-09
+    dimension: A
+    item: 随附《出差报告》且详尽填写出差事项及建议
+    layer: L3规则
+    basis_refs: ["POL-2026-01#5.2.3"]
+    basis_clause_ids: [CL-QES-5.2.3]
+    data_source: 附件文件名
+    automability: pending_q
+    mapped_rules: [POL-2026-01#5.2.3]
+    uncovered_reason: 文件名可查存在性；“详尽程度、是否敷衍”无法从文件名判定
+    interface_dependency: 出差报告正文 OCR + 语义质量评估（二期）
+
+  - checklist_id: CK-A-10
+    dimension: A
+    item: 差旅交通工具选择（6 小时内外火车/飞机、经济舱、低于 20% 溢价）
+    layer: 人工-only
+    basis_refs: []
+    basis_clause_ids: [CL-QES-6.2.1]
+    data_source: 车票/机票票面席别、行程距离时长、同期最低票价参照
+    automability: manual_only
+    mapped_rules: []
+    uncovered_reason: 无同期最低票价参照系；车程时长与卧席判定未接入（#6.2.2-2 禁用留档）
+    interface_dependency: 票价参照接口/航旅数据与车次里程表
+
+  - checklist_id: CK-A-11
+    dimension: A
+    item: 出租车单次或当日超 100 元须提供必要性说明
+    layer: 提示
+    basis_refs: []
+    basis_clause_ids: [CL-QES-6.2.2]
+    data_source: 出租车票金额与开票日期
+    automability: hint_only
+    mapped_rules: []
+    uncovered_reason: 政策集 #6.2.2-1 需按日聚合出租车票，暂禁用；审核员人工核对说明
+    interface_dependency: 启用前需补按日聚合 checker 并确认误报率
+
+  - checklist_id: CK-A-12
+    dimension: A
+    item: 出差住宿城市限额（一类 400 / 其他 300 元/间）
+    layer: L3规则
+    basis_refs: ["POL-2026-01#6.2.3-1", "POL-2026-01#6.2.3-2"]
+    basis_clause_ids: [CL-QES-6.2.3, CL-QES-T-6.2.4]
+    data_source: 明细 route、票面项目住宿、参数表城市分级与限额
+    automability: hard_rule
+    mapped_rules: [POL-2026-01#6.2.3-1, POL-2026-01#6.2.3-2]
+    uncovered_reason: 按整行票面比元/间（demo profile 确认口径口径）；route 缺失转人工核实城市档位
+    interface_dependency: ""
+
+  - checklist_id: CK-A-13
+    dimension: A
+    item: 差旅补贴标准（周中 100/周末 160、跨天拆分、即墨 30/0 元）
+    layer: L3规则
+    basis_refs: ["POL-2026-01#6.2.4-1", "POL-2026-01#6.2.4-2"]
+    basis_clause_ids: [CL-QES-6.2.4, CL-QES-T-6.2.4]
+    data_source: apply、happenDate 星期、travelDays、route
+    automability: pending_q
+    mapped_rules: [POL-2026-01#6.2.4-1, POL-2026-01#6.2.4-2]
+    uncovered_reason: 跨多天一笔补贴日均处于两档之间需核实逐日拆分；返回日 50% 规则未单独成 checker（列人工复核提示）
+    interface_dependency: 逐日行程明细或出差起止日期字段
+
+  - checklist_id: CK-A-14
+    dimension: A
+    item: 出差期间客户招待须事前报备批准
+    layer: L3规则
+    basis_refs: ["POL-2026-01#6.5"]
+    basis_clause_ids: [CL-QES-6.5]
+    data_source: 差旅费+餐饮票面项目 + 说明报备关键词
+    automability: pending_q
+    mapped_rules: [POL-2026-01#6.5]
+    uncovered_reason: 报备批准真实性仍需人工核对 费用系统报备记录
+    interface_dependency: 费用系统报备流程查询接口
+
+  - checklist_id: CK-A-15
+    dimension: A
+    item: 岗位电话卡限额、境外电话费与汇率折算基准
+    layer: 人工-only
+    basis_refs: []
+    basis_clause_ids: [CL-QES-6.6]
+    data_source: 岗位额度表、报销日汇率基准价
+    automability: manual_only
+    mapped_rules: []
+    uncovered_reason: 制度未给出岗位具体额度数值，本机无汇率基准接口
+    interface_dependency: 财务岗位额度表与汇率数据源
+
+  # ---------- B 票据合规 ----------
+  - checklist_id: CK-B-01
+    dimension: B
+    item: 有票行金额与附件发票合计勾稽一致
+    layer: L3规则
+    basis_refs: []
+    basis_clause_ids: []
+    data_source: 明细 invoice 合计 vs 解析发票价税合计
+    automability: hard_rule
+    mapped_rules: [R1, R2, R8]
+    uncovered_reason: 同票号多格式已按 XML/QR 优先去重防重复计数
+    interface_dependency: ""
+
+  - checklist_id: CK-B-02
+    dimension: B
+    item: 发票购买方抬头/税号与报销主体一致
+    layer: L3规则
+    basis_refs: ["POL-2026-01#2.1"]
+    basis_clause_ids: []
+    data_source: 结构化 company 与 invoice.buyer 归一化比对
+    automability: hard_rule
+    mapped_rules: [R3, POL-2026-01#2.1]
+    uncovered_reason: 仅对已解析 total 的票据硬比，未解析票据 R9 提示
+    interface_dependency: ""
+
+  - checklist_id: CK-B-03
+    dimension: B
+    item: 发票号码跨单重复报销（本地台账占用）
+    layer: L3规则
+    basis_refs: ["POL-2026-01#D2-1"]
+    basis_clause_ids: []
+    data_source: invoice_registry.json（本机已审记录；驳回释放不占）
+    automability: pending_q
+    mapped_rules: [POL-2026-01#D2-1]
+    uncovered_reason: 仅覆盖本机审过的单据，非全公司税务受票台账（D2 仅预警）
+    interface_dependency: 税务数字账户/企业发票池或 费用系统全量报销台账接口
+
+  - checklist_id: CK-B-04
+    dimension: B
+    item: 发票真伪、作废、红冲与部分红冲状态
+    layer: 外部接口
+    basis_refs: []
+    basis_clause_ids: []
+    data_source: 税务数字账户/乐企查验接口
+    automability: hint_only
+    mapped_rules: []
+    uncovered_reason: 未接入税务查验，全部票据显式标注「税务状态未核验」，绝不默认正常
+    interface_dependency: 税务数字账户/乐企直连或定期受票状态清单导入
+
+  - checklist_id: CK-B-05
+    dimension: B
+    item: 开票日期早于业务发生日期/跨年度凭证提示
+    layer: L3规则
+    basis_refs: []
+    basis_clause_ids: []
+    data_source: invoice.date 与明细 happenDate
+    automability: hard_rule
+    mapped_rules: [R5]
+    uncovered_reason: ""
+    interface_dependency: ""
+
+  - checklist_id: CK-B-06
+    dimension: B
+    item: 数电票 XML 原件优先解析与字段来源置信
+    layer: L0解析
+    basis_refs: []
+    basis_clause_ids: []
+    data_source: XML 结构化标签 > QR > PDF/OFD 文本层 > OCR；file_hash
+    automability: hint_only
+    mapped_rules: []
+    uncovered_reason: L0 解析能力，经 source/confidence/file_hash 贯穿事实与勾稽体现
+    interface_dependency: 对仅传 OFD 的需确保 OFD 内嵌 XML 可解（现有兜底）
+
+  - checklist_id: CK-B-07
+    dimension: B
+    item: 特定业务发票备注栏要素（建筑/运输/不动产租赁/差额征税）
+    layer: L2/L3提示
+    basis_refs: ["POL-RISK-01#B-REMARK"]
+    basis_clause_ids: []
+    data_source: 数电 XML Remark 节点（PDF/OCR 备注读取不可靠时不硬判）
+    automability: hint_only
+    mapped_rules: [POL-RISK-01#B-REMARK]
+    uncovered_reason: 仅对 XML 来源备注做强提示，PDF/OCR 备注由人工扫票面
+    interface_dependency: 全票面备注 OCR 定位（二期）
+
+  # ---------- C 进项税处理 ----------
+  - checklist_id: CK-C-01
+    dimension: C
+    item: 餐饮服务开具增值税专用发票进项转出提示
+    layer: L3规则
+    basis_refs: []
+    basis_clause_ids: []
+    data_source: 票面 _raw_text 是否含专用发票 + 餐饮项目
+    automability: hard_rule
+    mapped_rules: [R7]
+    uncovered_reason: 仅输出税法提示（note），不改变报销裁决；数电 XML 已补 invoiceKind 到 _raw_text
+    interface_dependency: ""
+
+  - checklist_id: CK-C-02
+    dimension: C
+    item: 旅客运输抵扣、差旅补贴、业务招待/福利费/无票支出/跨年凭证税务提示
+    layer: L3规则
+    basis_refs: []
+    basis_clause_ids: []
+    data_source: 费用类型与发票组合
+    automability: hint_only
+    mapped_rules: [R6, TAX_NOTES]
+    uncovered_reason: 以 note 级展示，供财务记账判断
+    interface_dependency: ""
+
+  - checklist_id: CK-C-03
+    dimension: C
+    item: 不可抵扣进项的具体税额转出金额与申报表填写核对
+    layer: 人工-only
+    basis_refs: []
+    basis_clause_ids: []
+    data_source: 票面税额字段、ERP 进项税额科目与纳税申报表
+    automability: manual_only
+    mapped_rules: []
+    uncovered_reason: 当前勾稽聚焦价税合计与报销额，未核税额分录与增值税申报表
+    interface_dependency: ERP 凭证与税务申报数据接口
+
+  # ---------- D 业务真实性 ----------
+  - checklist_id: CK-D-01
+    dimension: D
+    item: 票面项目与报销费用类型语义匹配
+    layer: L3规则
+    basis_refs: []
+    basis_clause_ids: []
+    data_source: KEYWORDS 匹配票面 items/seller
+    automability: hard_rule
+    mapped_rules: [R4]
+    uncovered_reason: 仅二维码识别的票据无项目时跳过语义判定（不误报）
+    interface_dependency: ""
+
+  - checklist_id: CK-D-02
+    dimension: D
+    item: 业务事由说明完整性及说明内列示金额与申报勾稽
+    layer: L3规则
+    basis_refs: []
+    basis_clause_ids: []
+    data_source: reason 非空与说明金额正则合计
+    automability: hard_rule
+    mapped_rules: [R10]
+    uncovered_reason: 多数字语境说明金额可能误加总（L1 结构化事由已在二期增强）
+    interface_dependency: ""
+
+  - checklist_id: CK-D-03
+    dimension: D
+    item: 出差真实性（行程轨迹、出差报告内容是否敷衍、假公济私绕道）
+    layer: 人工-only
+    basis_refs: []
+    basis_clause_ids: [CL-QES-5.2.3, CL-QES-6.1.3]
+    data_source: 出差报告正文、车票行程、住宿城市交叉验证
+    automability: manual_only
+    mapped_rules: []
+    uncovered_reason: 属实质业务判断与纪检范畴（制度 §5.2.5），系统不替代人工核实
+    interface_dependency: ""
+
+  # ---------- E 预算与科目 ----------
+  - checklist_id: CK-E-01
+    dimension: E
+    item: 部门预算余额与费用预算占用
+    layer: 外部接口
+    basis_refs: []
+    basis_clause_ids: []
+    data_source: ERP/预算系统可用余额
+    automability: hint_only
+    mapped_rules: []
+    uncovered_reason: 未接入预算系统，MCP get_budget 如实返回 available=false，绝不拿假值放行
+    interface_dependency: ERP/预算系统接口
+
+  - checklist_id: CK-E-02
+    dimension: E
+    item: 会计科目映射、成本中心与资本化边界
+    layer: 人工-only
+    basis_refs: []
+    basis_clause_ids: []
+    data_source: 单据生成凭证节点科目分录
+    automability: manual_only
+    mapped_rules: []
+    uncovered_reason: 「生成凭证」节点任务已按口径从待审列表剔除，本工具面向报销预审
+    interface_dependency: ERP 科目映射规则表
+
+  # ---------- F 舞弊信号 ----------
+  - checklist_id: CK-F-01
+    dimension: F
+    item: 同文件哈希重复上传与跨单连号发票信号
+    layer: L2预计算/L3提示
+    basis_refs: ["POL-RISK-01#F-FILEHASH", "POL-RISK-01#F-SEQ"]
+    basis_clause_ids: []
+    data_source: file_hash（SHA256）、同销售方 8/20 位数字票号差=1
+    automability: hint_only
+    mapped_rules: [POL-RISK-01#F-FILEHASH, POL-RISK-01#F-SEQ]
+    uncovered_reason: 定额发票连号亦常见，故定位提示级供人工核实，不硬阻断
+    interface_dependency: ""
+
+  - checklist_id: CK-F-02
+    dimension: F
+    item: 同销售方短窗拆单规避审批阈值
+    layer: L2预计算/L3提示
+    basis_refs: ["POL-RISK-01#F-SPLIT"]
+    basis_clause_ids: []
+    data_source: 窗口内同销方累计金额 vs 审批阈值参数
+    automability: hint_only
+    mapped_rules: [POL-RISK-01#F-SPLIT]
+    uncovered_reason: APPROVAL_AMOUNT_THRESHOLD 待财务确认数值；确认前只算窗口金额事实不报嫌疑
+    interface_dependency: 财务确认审批金额阈值入 standards_params.yaml（另跨单窗口需全量台账）
+
+  - checklist_id: CK-F-03
+    dimension: F
+    item: 周末开票日期提示（节假日调休口径）
+    layer: L2/L3提示
+    basis_refs: ["POL-RISK-01#F-WKND"]
+    basis_clause_ids: []
+    data_source: 开票日期 weekday >= 5
+    automability: hint_only
+    mapped_rules: [POL-RISK-01#F-WKND]
+    uncovered_reason: 法定节日与调休工作日需国务院年度放假安排表校准，当前只算周末
+    interface_dependency: 年度法定节假日/调休日历参数表
+
+
+
+

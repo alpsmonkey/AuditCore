@@ -1,0 +1,185 @@
+# =====================================================================
+# 标准参数表（单一事实源）：数值阈值仅在此处定义，规则与 Prompt 引用 param_id。
+# 适用口径：effective_from <= 业务发生日(happenDate) < effective_to（左闭右开）。
+# 同一 param_id 在同一业务日期命中 0 条或多条 → 视为参数配置错误，触发 degraded 转人工。
+# 治理：修改数值须新增版本记录并保留历史版本，不得原地篡改历史生效区间。
+# =====================================================================
+version: "2026.01"
+status: approved
+owner: finance-policy
+
+params:
+  # ---------- 业务招待管理制度 HJ/WJ-181-2023（实施日 2024-02-26） ----------
+  - param_id: ENT_MEAL_CAP_B
+    name: 招待用餐人均上限 B 类（高级接待）
+    value: 150
+    unit: CNY/人/餐
+    effective_from: "2024-02-26"
+    effective_to: null
+    basis_clause: "HJ/WJ-181-2023 §4.2"
+    version: "2026.01"
+    owner: finance-policy
+
+  - param_id: ENT_MEAL_CAP_C
+    name: 招待用餐人均上限 C 类（业务接待）
+    value: 100
+    unit: CNY/人/餐
+    effective_from: "2024-02-26"
+    effective_to: null
+    basis_clause: "HJ/WJ-181-2023 §4.2"
+    version: "2026.01"
+    owner: finance-policy
+
+  - param_id: ENT_MEAL_CAP_D
+    name: 招待用餐人均上限 D 类（普通接待）
+    value: 80
+    unit: CNY/人/餐
+    effective_from: "2024-02-26"
+    effective_to: null
+    basis_clause: "HJ/WJ-181-2023 §4.2"
+    version: "2026.01"
+    owner: finance-policy
+
+  - param_id: ENT_HOTEL_CAP_B
+    name: 招待住宿人均上限 B 类（高级接待）
+    value: 600
+    unit: CNY/人
+    effective_from: "2024-02-26"
+    effective_to: null
+    basis_clause: "HJ/WJ-181-2023 §4.3"
+    version: "2026.01"
+    owner: finance-policy
+
+  - param_id: ENT_HOTEL_CAP_C
+    name: 招待住宿人均上限 C 类（业务接待）
+    value: 500
+    unit: CNY/人
+    effective_from: "2024-02-26"
+    effective_to: null
+    basis_clause: "HJ/WJ-181-2023 §4.3"
+    version: "2026.01"
+    owner: finance-policy
+
+  - param_id: ENT_HOTEL_CAP_D
+    name: 招待住宿人均上限 D 类（普通接待）
+    value: 400
+    unit: CNY/人
+    effective_from: "2024-02-26"
+    effective_to: null
+    basis_clause: "HJ/WJ-181-2023 §4.3"
+    version: "2026.01"
+    owner: finance-policy
+
+  - param_id: ENT_OVER_CLAIM_RATIO
+    name: 招待费票面超申请标准不予报销比例
+    value: 1.10
+    unit: ratio
+    effective_from: "2024-02-26"
+    effective_to: null
+    basis_clause: "HJ/WJ-181-2023 §6.2"
+    version: "2026.01"
+    owner: finance-policy
+
+  # ---------- 出差管理制度 QES/HJ-GL-AD-016（实施日 2024-10-01） ----------
+  - param_id: TRAVEL_CITY_TIER1_CITIES
+    name: 出差住宿一类城市名单
+    value: ["北京", "上海", "广州", "深圳", "苏州", "杭州", "厦门", "南京", "西安", "成都", "重庆"]
+    unit: list
+    effective_from: "2024-10-01"
+    effective_to: null
+    basis_clause: "QES/HJ-GL-AD-016 §6.2.3"
+    version: "2026.01"
+    owner: finance-policy
+
+  - param_id: TRAVEL_HOTEL_CAP_TIER1
+    name: 出差住宿限额 一类城市
+    value: 400
+    unit: CNY/间
+    effective_from: "2024-10-01"
+    effective_to: null
+    basis_clause: "QES/HJ-GL-AD-016 §6.2.3"
+    version: "2026.01"
+    owner: finance-policy
+
+  - param_id: TRAVEL_HOTEL_CAP_OTHER
+    name: 出差住宿限额 其他城市
+    value: 300
+    unit: CNY/间
+    effective_from: "2024-10-01"
+    effective_to: null
+    basis_clause: "QES/HJ-GL-AD-016 §6.2.3"
+    version: "2026.01"
+    owner: finance-policy
+
+  - param_id: TRAVEL_SUBSIDY_WEEKDAY
+    name: 差旅补贴标准 周一至周五
+    value: 100
+    unit: CNY/人/天
+    effective_from: "2024-10-01"
+    effective_to: null
+    basis_clause: "QES/HJ-GL-AD-016 §6.2.4"
+    version: "2026.01"
+    owner: finance-policy
+
+  - param_id: TRAVEL_SUBSIDY_WEEKEND
+    name: 差旅补贴标准 周六周日
+    value: 160
+    unit: CNY/人/天
+    effective_from: "2024-10-01"
+    effective_to: null
+    basis_clause: "QES/HJ-GL-AD-016 §6.2.4"
+    version: "2026.01"
+    owner: finance-policy
+
+  - param_id: TRAVEL_SUBSIDY_JIMO_CAP
+    name: 即墨区内出差生活补贴限额
+    value: 0
+    unit: CNY/天
+    effective_from: "2024-10-01"
+    effective_to: null
+    basis_clause: "QES/HJ-GL-AD-016 §6.2.4 备注2"
+    version: "2026.01"
+    owner: finance-policy
+
+  - param_id: REIMBURSE_WINDOW_DAYS
+    name: 出差结束后报销时限天数
+    value: 7
+    unit: day
+    effective_from: "2024-10-01"
+    effective_to: null
+    basis_clause: "QES/HJ-GL-AD-016 §5.2.2"
+    version: "2026.01"
+    owner: finance-policy
+
+  # ---------- 通用容差 ----------
+  - param_id: AMOUNT_TOLERANCE
+    name: 金额比较通用容差
+    value: 0.01
+    unit: CNY
+    effective_from: "2024-02-26"
+    effective_to: null
+    basis_clause: "系统勾稽精度约定（Q1）"
+    version: "2026.01"
+    owner: finance-policy
+
+  # ---------- 风险信号筛查窗口与审批阈值（B12） ----------
+  - param_id: SPLIT_WINDOW_DAYS
+    name: 同销售方短窗拆单筛查窗口天数
+    value: 7
+    unit: day
+    effective_from: "2024-02-26"
+    effective_to: null
+    basis_clause: "L2 风险信号参数化窗口（启发式筛查参数，非制度报销硬标准）"
+    version: "2026.01"
+    owner: finance-policy
+
+  - param_id: APPROVAL_AMOUNT_THRESHOLD
+    name: 短窗拆单判定所用审批金额阈值（待财务确认数值）
+    value: null
+    unit: CNY
+    status: unconfirmed
+    effective_from: "2024-02-26"
+    effective_to: null
+    basis_clause: "待财务确认公司审批金额分档阈值后填入 value 并将 status 改为 approved"
+    version: "2026.01"
+    owner: finance-policy

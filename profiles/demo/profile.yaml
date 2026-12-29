@@ -1,0 +1,63 @@
+# OpenClaim company profile.
+# Copy this directory, replace policy assets and extraction vocabulary, then update the IDs below.
+profile_id: demo
+company: 测试报销主体有限公司
+description: Demo profile derived from the source fee-audit engine.
+
+
+required_clauses: [CL-HJ-4.1, CL-HJ-4.2, CL-HJ-4.3]
+policy_dir: policies
+policy_set_file: POL-2026-01.yaml
+standards_file: standards_params.yaml
+clauses_file: clauses.jsonl
+checklist_file: checklist_v1.yaml
+# Optional: cases_store: ./cases.jsonl
+
+extraction:
+  purpose_enums: [商务宴请, 员工聚餐, 客户来访接待, 短途当天往返, 一般差旅]
+  fee_type_mapping:
+    业务招待费: [业务招待, 招待]
+    差旅费: [差旅, 出差]
+  patterns:
+    # Values are lists because one field may need multiple anchors. Regex strings are YAML single-quoted.
+    total_headcount:
+      - pattern: '(?:总人数|实际用餐人数|用餐人数|就餐人数|招待人数|接待总人数|人数)\s*(?:共|合计|为|是|[:：])?\s*(\d{1,3})\s*(?:人|位)'
+        confidence: 0.96
+      - pattern: '(?:共|合计|总共)\s*(?:有)?\s*(\d{1,3})\s*(?:人|位)'
+        confidence: 0.95
+      - pattern: '(\d{1,3})\s*(?:人|位)\s*(?:一起|共同)?(?:用餐|就餐|吃饭|参加|出席|宴请)'
+        confidence: 0.92
+    guest_headcount:
+      - pattern: '(?:客户|来宾|客人|宾客|外宾)\s*(\d{1,3})\s*(?:人|位)|(\d{1,3})\s*(?:人|位)\s*(?:客户|来宾|客人)'
+        confidence: 0.90
+    companion_headcount:
+      - pattern: '(?:我方|公司|陪同)\s*(\d{1,3})\s*(?:人|位)(?:\s*陪同)?|(\d{1,3})\s*人(?:陪同|陪餐)'
+        confidence: 0.88
+    guest_bare_headcount:
+      - pattern: '(?<![\d年月份日.])(\d{1,3})\s*(?:人|位)(?![\d元天次张])'
+        confidence: 0.60
+    reception_grade:
+      - value: A
+        pattern: '贵宾接待|贵宾客户|(?<![A-Za-z])A\s*类(?![A-Za-z])'
+      - value: B
+        pattern: '高级接待|重要客户接待|(?<![A-Za-z])B\s*类(?![A-Za-z])'
+      - value: C
+        pattern: '业务接待|(?<![A-Za-z])C\s*类(?![A-Za-z])'
+      - value: D
+        pattern: '普通接待|(?<![A-Za-z])D\s*类(?![A-Za-z])'
+    purpose_enum:
+      - value: 员工聚餐
+        pattern: '员工聚餐|部门聚餐|团队聚餐|团建聚餐'
+      - value: 短途当天往返
+        pattern: '短途出差|当天返回|当日往返'
+      - value: 一般差旅
+        pattern: '出差|差旅'
+      - value: 客户来访接待
+        pattern: '来访|来司交流|来厂考察'
+      - value: 商务宴请
+        pattern: '商务宴请|商务洽谈|业务洽谈'
+    companion:
+      - pattern: '(?:陪同人|陪同人员|陪餐人员|我方陪同|陪同领导)\s*[:：为是]?\s*([^，。；;\n]{1,25})'
+        confidence: 0.88
+
+

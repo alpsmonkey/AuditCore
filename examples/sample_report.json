@@ -1,0 +1,30 @@
+{
+  "fdId": "FD-DEMO-001",
+  "docNumber": "ZDBX2026DEMO01",
+  "company": "测试报销主体有限公司",
+  "reason": "高级接待客户用餐，共3人",
+  "amount": 600,
+  "docCreateTime": "2026-12-15 09:00:00",
+  "detailRows": [
+    {"row": 0, "feeType": "业务招待费", "apply": 600, "invoice": 600, "happenDate": "2026-12-11"}
+  ],
+  "invoices": [
+    {
+      "invoiceNo": "11111111111111111111",
+      "total": 600,
+      "date": "2026-12-11",
+      "buyer": "测试报销主体有限公司",
+      "seller": "示例餐饮服务酒店有限公司",
+      "items": ["*餐饮服务*餐费"],
+      "kind": "pdf",
+      "file": "a.pdf"
+    }
+  ],
+  "issues": [],
+  "attachments": [{"name": "招待申请.pdf"}],
+  "supports": [],
+  "applySum": 600,
+  "invoicedSum": 600,
+  "invoiceSum": 600,
+  "claim": {"fdId": "FD-DEMO-001", "submitDate": "2026-12-15 09:00:00"}
+}

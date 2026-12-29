@@ -1,0 +1,57 @@
+layer: policy
+version: 1
+templates:
+  policy_set:
+    policy_set: "${policy_set_id}"
+    title: "${title}"
+    version: "${version}"
+    effective_date: "${effective_date}"
+    expires_date: null
+    status: "${status|draft}"
+    owner: "${owner}"
+    approved_by: "${approved_by|}"
+    date_basis: happenDate
+    rules: "${rules}"
+  standards_params:
+    version: "${version}"
+    status: "${status|draft}"
+    owner: "${owner}"
+    params: "${params}"
+  param:
+    param_id: "${param_id}"
+    name: "${name}"
+    value: "${value}"
+    unit: "${unit}"
+    effective_from: "${effective_from}"
+    effective_to: "${effective_to|null}"
+    basis_clause: "${basis_clause}"
+    version: "${version}"
+    owner: "${owner}"
+  clause:
+    clause_id: "${clause_id}"
+    source_id: "${source_id}"
+    source_title: "${source_title}"
+    clause_no: "${clause_no}"
+    path: "${path}"
+    title: "${title}"
+    text: "${text}"
+    effective_from: "${effective_from}"
+    effective_to: "${effective_to|null}"
+    fee_types: "${fee_types}"
+    scope: company
+    has_table: false
+    policy_refs: "${policy_refs}"
+    param_ids: "${param_ids}"
+    page: "${page}"
+  checklist_item:
+    checklist_id: "${checklist_id}"
+    dimension: "${dimension}"
+    item: "${item}"
+    layer: "${layer}"
+    basis_refs: "${basis_refs}"
+    basis_clause_ids: "${basis_clause_ids}"
+    data_source: "${data_source}"
+    automability: "${automability}"
+    mapped_rules: "${mapped_rules}"
+    uncovered_reason: "${uncovered_reason|}"
+    interface_dependency: "${interface_dependency|}"

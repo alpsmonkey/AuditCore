@@ -1,0 +1,14 @@
+layer: style
+version: 1
+finding:
+  fail: { icon: "⛔", tone: "danger" }
+  warn: { icon: "⚠️", tone: "warning" }
+  unknown: { icon: "❓", tone: "pending" }
+  pass: { icon: "✅", tone: "success" }
+question:
+  choice: { icon: "🎯", tone: "info" }
+  judgment: { icon: "⚖️", tone: "info" }
+report:
+  header: "# 预审意见 · ${profile_id}"
+  finding: "### ${icon} ${item}\n\n- 结果：${result}\n- 说明：${msg}\n- 依据：${policy_ref}"
+  question: "### ${icon} 待决问题 ${qid}\n\n- 类型：${kind}\n- 问题：${question}"
