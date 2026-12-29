@@ -60,9 +60,13 @@ Structured values remain lists/dicts instead of being stringified.
 
 ## Model layer framework
 
-The model layer integrates the Qwen2.5-14B LoRA/INT8 deployment approach as a
-framework boundary, not as a bundled trainer or HTTP client. It keeps model
-output advisory and deterministic adjudication in the policy/rules engine.
+The model layer is designed for any local small-weight model. It defines a
+model-agnostic framework boundary for post-training, deployment, and invocation;
+it does not bundle a trainer or HTTP client. The Qwen2.5-14B LoRA/INT8 workflow
+is only a reference example. Teams can replace the base model with another
+local small-weight model while keeping the same contracts, runtime declaration,
+and gateway boundary. Model output remains advisory, and deterministic
+adjudication stays in the policy/rules engine.
 
 ```text
 dataset registration -> fine-tune plan -> runtime declaration -> injected gateway -> ModelClient
