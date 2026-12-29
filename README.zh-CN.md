@@ -169,6 +169,50 @@ pip install -e .[server]
 `verify` 启用模型输出 JSON Schema 校验。`server` 预留给可选 HTTP facade；
 核心预审保持离线、轻依赖。
 
+## b-harness 客户端对接
+
+AuditCore 的确定性引擎与模型层框架可直接对接现有 b-harness 桌面客户端，客户端路线
+与独立部署路线并存。桥接脚本 `scripts/auditcore_bridge.py` 读取 b-harness/OA 的
+规则审计报告，输出与生产预审完全一致的 `prereview/v1.1` 意见，写入
+`audit_results/auditcore_prereview/`，客户端无需改动即可回读展示。
+
+**调用方式**
+
+```bash
+# 批量生成预审意见（确定性，0 次模型调用）
+python scripts/auditcore_bridge.py --root <公司数据根> --sample out/_sample_fds.json
+
+# 合并 b-harness agent 文字为参考项（不参与裁决）
+python scripts/auditcore_bridge.py --root <公司数据根> --fd <fdId> \
+  --bridge out/agent_<fdId>.json
+
+# 确认（stdin JSON：fdId / mode / finalRecommendation / reason / reviewer）
+echo '{"fdId":"<fdId>","mode":"adopt"}' | \
+  python scripts/auditcore_bridge.py --root <公司数据根> confirm
+
+# 追问/重算单笔，可启用模型层（OpenAI 兼容网关）
+python scripts/auditcore_bridge.py --root <公司数据根> resolve --fd <fdId> \
+  --enable-llm --endpoint http://127.0.0.1:11434/v1 --model qwen2.5:7b
+```
+
+**客户端开关**
+
+b-harness 侧通过环境变量切换引擎，默认仍走原 `.oa` 生产引擎，切换后行为不变：
+
+- `AUDITCORE_ENGINE=auditcore`：启用 AuditCore 桥接。
+- `AUDITCORE_BRIDGE`：`auditcore_bridge.py` 的绝对路径。
+- `AUDITCORE_PY`：运行桥接的解释器，需已安装 `openclaim`（不依赖 `.oa` venv）。
+- `AUDITCORE_ROOT`：公司数据根（含 `audit_results/` 与 `.oa/`）。
+
+设置后，`chat.mjs` 的预审确认、追问端点改走桥接，`watcher.py` 的预审生成改由
+AuditCore 产出；两者均向后兼容，未设置时维持原引擎。
+
+**红线**
+
+`needs_human_review` 恒为 `true`；`recommendation` / `risk_level` / `confidence`
+由确定性逻辑决定，模型层只解答软待决问题、不参与裁决。硬阻断与硬降级仍 0 次模型
+调用短路，模型不得改判。
+
 ## 开发
 
 ```bash

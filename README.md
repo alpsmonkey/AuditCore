@@ -186,6 +186,55 @@ pip install -e .[server]
 `verify` enables JSON Schema verification for model output. `server` is reserved
 for an optional HTTP facade; core evaluation remains offline and dependency-light.
 
+## b-harness client integration
+
+AuditCore's deterministic engine and model layer framework can be wired into the
+existing b-harness desktop client; the client route coexists with the standalone
+deployment route. The bridge script `scripts/auditcore_bridge.py` reads b-harness/OA
+rule audit reports and writes `prereview/v1.1` opinions identical to production
+pre-review into `audit_results/auditcore_prereview/`, which the client reads back
+without changes.
+
+**Invocation**
+
+```bash
+# Batch pre-review (deterministic, 0 model calls)
+python scripts/auditcore_bridge.py --root <company-root> --sample out/_sample_fds.json
+
+# Merge b-harness agent text as advisory (never adjudicates)
+python scripts/auditcore_bridge.py --root <company-root> --fd <fdId> \
+  --bridge out/agent_<fdId>.json
+
+# Confirm (stdin JSON: fdId / mode / finalRecommendation / reason / reviewer)
+echo '{"fdId":"<fdId>","mode":"adopt"}' | \
+  python scripts/auditcore_bridge.py --root <company-root> confirm
+
+# Resolve/recompute one claim, optionally enabling the model layer (OpenAI-compatible)
+python scripts/auditcore_bridge.py --root <company-root> resolve --fd <fdId> \
+  --enable-llm --endpoint http://127.0.0.1:11434/v1 --model qwen2.5:7b
+```
+
+**Client switch**
+
+The b-harness side switches engines via environment variables; the default remains
+the original `.oa` production engine, and behavior is unchanged when switched:
+
+- `AUDITCORE_ENGINE=auditcore`: enable the AuditCore bridge.
+- `AUDITCORE_BRIDGE`: absolute path to `auditcore_bridge.py`.
+- `AUDITCORE_PY`: interpreter running the bridge; must have `openclaim` installed (no `.oa` venv dependency).
+- `AUDITCORE_ROOT`: company data root (containing `audit_results/` and `.oa/`).
+
+When set, `chat.mjs` pre-review confirm/resolve endpoints route through the bridge,
+and `watcher.py` pre-review generation is produced by AuditCore. Both stay
+backward-compatible; without the variables the original engine is used.
+
+**Red lines**
+
+`needs_human_review` is always `true`; `recommendation` / `risk_level` /
+`confidence` are deterministic — the model layer only answers soft pending
+questions and never adjudicates. Hard-block and hard-degraded claims still
+short-circuit with 0 model calls, and the model cannot override the verdict.
+
 ## Development
 
 ```bash
